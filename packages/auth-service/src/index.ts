@@ -51,6 +51,19 @@ export function createAuthService(config: AuthServiceConfig): {
     config.otpLength,
     config.otpCharset,
   )
+  app.use('/api/auth', (req, _res, next) => {
+  const forwardedFor = req.header('x-forwarded-for')
+  logger.info(
+    {
+      hasForwardedFor: Boolean(forwardedFor),
+      hopCount: forwardedFor
+        ? forwardedFor.split(',').filter((hop) => hop.trim()).length
+        : 0,
+    },
+    'Better Auth forwarded IP diagnostic',
+  )
+  next()
+})
   app.all('/api/auth/*', toNodeHandler(betterAuthInstance))
 
   // Webhook verification requires the exact request bytes, so mount this
