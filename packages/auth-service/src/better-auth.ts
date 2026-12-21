@@ -340,7 +340,7 @@ export async function runBetterAuthMigrations(
     basePath: '/api/auth',
     advanced: {
       ipAddress: {
-        ipAddressHeaders: ['x-forwarded-for'],
+        ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'],
       },
     },
     plugins: [
@@ -421,7 +421,7 @@ export function createBetterAuth(
 
     advanced: {
       ipAddress: {
-        ipAddressHeaders: ['x-forwarded-for'],
+        ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'],
       },
     },
 
