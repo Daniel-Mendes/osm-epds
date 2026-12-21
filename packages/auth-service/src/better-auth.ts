@@ -338,6 +338,11 @@ export async function runBetterAuthMigrations(
     database: betterAuthDb,
     baseURL: `https://${authHostname}`,
     basePath: '/api/auth',
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ['x-forwarded-for'],
+      },
+    },
     plugins: [
       emailOTP({
         otpLength,
@@ -413,6 +418,12 @@ export function createBetterAuth(
     database: betterAuthDb as any,
     baseURL: `https://${authHostname}`,
     basePath: '/api/auth',
+
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ['x-forwarded-for'],
+      },
+    },
 
     // A social callback whose state cookie is missing or mismatched cannot
     // read the errorCallbackURL stored in that state, so better-auth falls
