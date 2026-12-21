@@ -6,7 +6,7 @@
 
 - Docker and Docker Compose
 - A domain with DNS control
-- An SMTP provider (e.g. [Resend](https://resend.com/), SendGrid, AWS SES, Postmark)
+- An email provider. HTTPS providers such as Resend are required on platforms that block outbound SMTP.
 
 ### DNS Setup
 

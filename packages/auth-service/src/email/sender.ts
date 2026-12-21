@@ -47,6 +47,8 @@ export class EmailSender {
 
   private createTransporter(): Transporter {
     switch (this.config.provider) {
+      case 'resend':
+        return nodemailer.createTransport({ jsonTransport: true })
       case 'smtp':
         return nodemailer.createTransport({
           host: this.config.smtpHost,
@@ -119,15 +121,61 @@ export class EmailSender {
   ): Promise<void> {
     const startedAt = performance.now()
     try {
-      const info: SentMessageInfo = await this.transporter.sendMail(mail)
+      let messageId: string | undefined
+      let providerResponse: unknown
+
+      if (this.config.provider === 'resend') {
+        const apiKey =
+          this.config.resendApiKey ||
+          process.env.RESEND_API_KEY ||
+          this.config.smtpPass
+        if (!apiKey) {
+          throw new Error(
+            'RESEND_API_KEY is required when EMAIL_PROVIDER=resend',
+          )
+        }
+
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: String(mail.from),
+            to: normalizeRecipients(mail.to),
+            subject: String(mail.subject),
+            text: mail.text,
+            html: mail.html,
+          }),
+          signal: AbortSignal.timeout(30_000),
+        })
+        const responseBody = (await response.json().catch(() => null)) as {
+          id?: string
+          message?: string
+        } | null
+        if (!response.ok) {
+          throw new Error(
+            `Resend API request failed (${response.status})${responseBody?.message ? `: ${responseBody.message}` : ''}`,
+          )
+        }
+        messageId = responseBody?.id
+        providerResponse = responseBody
+      } else {
+        const info: SentMessageInfo = await this.transporter.sendMail(mail)
+        messageId = info.messageId
+        providerResponse = info.response
+      }
       const elapsedMs = Math.round(performance.now() - startedAt)
       logger.info(
         {
           email: mail.to,
           ...extra,
           elapsedMs,
-          messageId: info.messageId,
-          smtpResponse: info.response,
+          messageId,
+          ...(this.config.provider === 'resend'
+            ? { resendResponse: providerResponse }
+            : { smtpResponse: providerResponse }),
         },
         message,
       )
@@ -257,4 +305,27 @@ export class EmailSender {
       'Sent backup email verification',
     )
   }
+}
+
+function normalizeRecipients(
+  recipients: SendMailOptions['to'],
+): string | string[] {
+  if (typeof recipients === 'string') return recipients
+  if (Array.isArray(recipients)) {
+    return recipients.map((recipient) =>
+      typeof recipient === 'string'
+        ? recipient
+        : 'address' in recipient
+          ? recipient.name
+            ? `${recipient.name} <${recipient.address}>`
+            : recipient.address
+          : String(recipient),
+    )
+  }
+  if (recipients && typeof recipients === 'object' && 'address' in recipients) {
+    return recipients.name
+      ? `${recipients.name} <${recipients.address}>`
+      : recipients.address
+  }
+  return String(recipients ?? '')
 }

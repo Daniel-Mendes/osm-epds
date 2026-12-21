@@ -186,19 +186,21 @@ async function main() {
     pdsHostname: process.env.PDS_HOSTNAME || 'localhost',
     pdsPublicUrl: process.env.PDS_PUBLIC_URL || 'http://localhost:3000',
     email: {
-      provider: (process.env.EMAIL_PROVIDER || 'smtp') as 'smtp',
+      provider: (process.env.EMAIL_PROVIDER || 'smtp') as
+        'smtp' | 'sendgrid' | 'ses' | 'postmark' | 'resend',
       smtpHost: process.env.SMTP_HOST || 'localhost',
       smtpPort: parseInt(process.env.SMTP_PORT || '1025', 10),
       smtpUser: process.env.SMTP_USER || undefined,
       smtpPass: process.env.SMTP_PASS || undefined,
+      resendApiKey:
+        process.env.RESEND_API_KEY || process.env.SMTP_PASS || undefined,
       from: process.env.SMTP_FROM || 'noreply@localhost',
       fromName: process.env.SMTP_FROM_NAME || 'ePDS',
     },
     dbLocation: process.env.DB_LOCATION || './data/epds.sqlite',
     otpLength: Number(process.env.OTP_LENGTH ?? '8'),
     otpCharset: (process.env.OTP_CHARSET || 'numeric') as
-      | 'numeric'
-      | 'alphanumeric',
+      'numeric' | 'alphanumeric',
     resendWebhookSecret: process.env.RESEND_WEBHOOK_SECRET || undefined,
     trustedClients: (process.env.PDS_OAUTH_TRUSTED_CLIENTS || '')
       .split(',')

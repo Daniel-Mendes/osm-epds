@@ -355,6 +355,11 @@ export async function runBetterAuthMigrations(
         async sendVerificationOTP() {},
       }),
     ],
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ['x-real-ip'],
+      },
+    },
   })
   const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(
     tempAuth.options,
@@ -418,6 +423,11 @@ export function createBetterAuth(
     database: betterAuthDb as any,
     baseURL: `https://${authHostname}`,
     basePath: '/api/auth',
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ['x-real-ip'],
+      },
+    },
 
     advanced: {
       ipAddress: {

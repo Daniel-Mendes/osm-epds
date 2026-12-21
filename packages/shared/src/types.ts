@@ -4,11 +4,12 @@ export interface EpdsLinkConfig {
 }
 
 export interface EmailConfig {
-  provider: 'smtp' | 'sendgrid' | 'ses' | 'postmark'
+  provider: 'smtp' | 'sendgrid' | 'ses' | 'postmark' | 'resend'
   smtpHost?: string
   smtpPort?: number
   smtpUser?: string
   smtpPass?: string
+  resendApiKey?: string
   from: string
   fromName: string
 }
