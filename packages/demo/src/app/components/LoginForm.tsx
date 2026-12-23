@@ -81,6 +81,29 @@ function GoogleIcon() {
   )
 }
 
+/** Same paths as the OpenStreetMap icon on the auth-service login page. */
+function OpenStreetMapIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="12" r="10" fill="#7EBC6F"></circle>
+      <path
+        d="M6 15.5l3.5-5 3 3.5 2-2.5 3.5 4"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      ></path>
+    </svg>
+  )
+}
+
 /** Shared by "Sign in with Atmosphere" and "Sign in with Google" so they pair. */
 function secondaryButtonStyle(disabled: boolean): CSSProperties {
   return {
@@ -311,6 +334,22 @@ export function LoginForm() {
         >
           <GoogleIcon />
           Sign in with Google
+        </button>
+      )}
+
+      {mode === 'email' && (
+        // Submits the email form with social_provider=openstreetmap
+        <button
+          type="submit"
+          form="login-form"
+          name="social_provider"
+          value="openstreetmap"
+          formNoValidate
+          disabled={submitting}
+          style={{ ...secondaryButtonStyle(submitting), marginTop: '12px' }}
+        >
+          <OpenStreetMapIcon />
+          Sign in with OpenStreetMap
         </button>
       )}
     </>
